@@ -9,10 +9,10 @@ beforeEach(function () {
 it('menyeragamkan format +62, 62, dan 08', function () {
     expect($this->svc->normalisasi('+6281234567890'))->toBe('081234567890');
     expect($this->svc->normalisasi('6281234567890'))->toBe('081234567890');
-    expect($this->svc->normalisasi('081234567890')) ->toBe('081234567890');
+    expect($this->svc->normalisasi('081234567890'))->toBe('081234567890');
 });
 
-it('membuang spas dan tanda hubung', function () {
+it('membuang spasi dan tanda hubung', function () {
     expect($this->svc->normalisasi('0812-3456-7890'))->toBe('081234567890');
     expect($this->svc->normalisasi('+62 812 3456 7890'))->toBe('081234567890');
 });
