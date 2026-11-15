@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PelangganController;
 use App\Http\Middleware\PeranMiddleware;
 use Illuminate\Support\Facades\Route;
 
@@ -23,3 +24,13 @@ Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])
 
 Route::middleware(['auth', PeranMiddleware::class . ':MANAJER'])
     ->get('/manajer', fn () => view('beranda', ['judul' => 'Beranda Manajer']));
+
+Route::middleware(['auth', PeranMiddleware::class . ':ADMIN,MANAJER'])
+    ->get('/pelanggan', [PelangganController::class, 'index']);
+
+Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])->group(function () {
+    Route::get('/pelanggan/tambah', [PelangganController::class, 'create']);
+    Route::post('/pelanggan', [PelangganController::class, 'store']);
+    Route::get('/pelanggan/{pelanggan}/ubah', [PelangganController::class, 'edit']);
+    Route::put('/pelanggan/{pelanggan}', [PelangganController::class, 'update']);
+});

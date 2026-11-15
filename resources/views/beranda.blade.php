@@ -9,5 +9,8 @@
     </p>
     @if (session('sukses')) <p style="color:green">{{ session('sukses') }}</p> @endif
     <h1>{{ $judul }}</h1>
+    <ul>
+        <li><a href="/pelanggan">Pelanggan</a></li>
+    </ul>
 </body>
 </html>
