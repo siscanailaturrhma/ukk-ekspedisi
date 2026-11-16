@@ -10,6 +10,9 @@
     @if (session('sukses')) <p style="color:green">{{ session('sukses') }}</p> @endif
     <h1>{{ $judul }}</h1>
     <ul>
+        @if (auth()->user()->role === 'ADMIN')
+            <li><a href="/paket">Paket</a></li>
+        @endif
         <li><a href="/pelanggan">Pelanggan</a></li>
         <li><a href="/kurir">Kurir</a></li>
     </ul>

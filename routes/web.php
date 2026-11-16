@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KurirController;
+use App\Http\Controllers\PaketController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Middleware\PeranMiddleware;
 use Illuminate\Support\Facades\Route;
@@ -44,4 +45,9 @@ Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])->group(function (
     Route::get('/kurir/{kurir}/reset-password', [KurirController::class, 'resetForm']);
     Route::post('/kurir/{kurir}/reset-password', [KurirController::class, 'reset']);
     Route::post('/kurir/{kurir}/status', [KurirController::class, 'ubahStatus']);
+
+    Route::get('/paket', [PaketController::class, 'index']);
+    Route::get('/paket/tambah', [PaketController::class, 'create']);
+    Route::post('/paket', [PaketController::class, 'store']);
+    Route::get('/paket/{paket}', [PaketController::class, 'show']);
 });
