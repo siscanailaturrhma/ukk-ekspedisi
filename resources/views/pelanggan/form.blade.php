@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 <html lang="id">
-<head><meta charset="UTF-8"><title>Pelanggan</title></head>
+<head><meta charset="UTF-8"><title>Kurir</title></head>
 <body style="font-family:sans-serif;max-width:420px;margin:40px auto">
-    <h1>{{ $p->exists ? 'Ubah' : 'Tambah' }} Pelanggan</h1>
-    <form method="POST" action="{{ $p->exists ? '/pelanggan/'.$p->id : '/pelanggan' }}">
+    <h1>{{ $k->exists ? 'Ubah' : 'Tambah' }} Kurir {{ $k->kode }}</h1>
+    <form method="POST" action="{{ $k->exists ? '/kurir/'.$k->id : '/kurir' }}">
         @csrf
-        @if ($p->exists) @method('PUT') @endif
+        @if ($k->exists) @method('PUT') @endif
 
-        <p>Nama<br><input name="nama" value="{{ old('nama', $p->nama) }}" required style="width:100%"></p>
-        <p>Telepon<br><input name="telepon" value="{{ old('telepon', $p->telepon) }}" required style="width:100%"></p>
-        <p>Alamat (opsional)<br><input name="alamat" value="{{ old('alamat', $p->alamat) }}" style="width:100%"></p>
+        <p>Nama<br><input name="nama" value="{{ old('nama', $k->nama) }}" required style="width:100%"></p>
+        <p>Telepon<br><input name="telepon" value="{{ old('telepon', $k->telepon) }}" required style="width:100%"></p>
+
+        @unless ($k->exists)
+            <p>Password sementara (min. 8 karakter)<br><input type="text" name="password" required style="width:100%"></p>
+            <p><small>Kode kurir dibuat otomatis. Kurir wajib mengganti password saat login pertama.</small></p>
+        @endunless
 
         @foreach ($errors->all() as $e) <p style="color:#b91c1c">{{ $e }}</p> @endforeach
-        <button>Simpan</button> <a href="/pelanggan">Batal</a>
+        <button>Simpan</button> <a href="/kurir">Batal</a>
     </form>
 </body>
 </html>

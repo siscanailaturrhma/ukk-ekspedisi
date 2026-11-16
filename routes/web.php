@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KurirController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Middleware\PeranMiddleware;
 use Illuminate\Support\Facades\Route;
@@ -25,12 +26,22 @@ Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])
 Route::middleware(['auth', PeranMiddleware::class . ':MANAJER'])
     ->get('/manajer', fn () => view('beranda', ['judul' => 'Beranda Manajer']));
 
-Route::middleware(['auth', PeranMiddleware::class . ':ADMIN,MANAJER'])
-    ->get('/pelanggan', [PelangganController::class, 'index']);
+Route::middleware(['auth', PeranMiddleware::class . ':ADMIN,MANAJER'])->group(function () {
+    Route::get('/pelanggan', [PelangganController::class, 'index']);
+    Route::get('/kurir', [KurirController::class, 'index']);
+});
 
 Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])->group(function () {
     Route::get('/pelanggan/tambah', [PelangganController::class, 'create']);
     Route::post('/pelanggan', [PelangganController::class, 'store']);
     Route::get('/pelanggan/{pelanggan}/ubah', [PelangganController::class, 'edit']);
     Route::put('/pelanggan/{pelanggan}', [PelangganController::class, 'update']);
+
+    Route::get('/kurir/tambah', [KurirController::class, 'create']);
+    Route::post('/kurir', [KurirController::class, 'store']);
+    Route::get('/kurir/{kurir}/ubah', [KurirController::class, 'edit']);
+    Route::put('/kurir/{kurir}', [KurirController::class, 'update']);
+    Route::get('/kurir/{kurir}/reset-password', [KurirController::class, 'resetForm']);
+    Route::post('/kurir/{kurir}/reset-password', [KurirController::class, 'reset']);
+    Route::post('/kurir/{kurir}/status', [KurirController::class, 'ubahStatus']);
 });
