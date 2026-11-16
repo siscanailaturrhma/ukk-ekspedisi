@@ -48,6 +48,10 @@ Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])->group(function (
 
     Route::get('/paket', [PaketController::class, 'index']);
     Route::get('/paket/tambah', [PaketController::class, 'create']);
+    Route::post('/paket/cek-zona', [PaketController::class, 'cekZona']);
     Route::post('/paket', [PaketController::class, 'store']);
     Route::get('/paket/{paket}', [PaketController::class, 'show']);
+    Route::post('/paket/{paket}/transit', [PaketController::class, 'transit']);
+    Route::post('/paket/{paket}/tugaskan', [PaketController::class, 'tugaskan']);
+    Route::post('/paket/{paket}/retur', [PaketController::class, 'retur']);
 });

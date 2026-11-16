@@ -4,6 +4,7 @@
 <body style="font-family:sans-serif;max-width:700px;margin:40px auto">
     <p><a href="/paket">&larr; Daftar paket</a></p>
     @if (session('sukses')) <p style="color:green">{{ session('sukses') }}</p> @endif
+    @foreach ($errors->all() as $e) <p style="color:#b91c1c">{{ $e }}</p> @endforeach
 
     <h1>{{ $paket->no_resi }}</h1>
     <p>Status: <strong>{{ $paket->status }}</strong></p>
@@ -23,7 +24,43 @@
             <tr><td>Biaya COD</td><td>Rp{{ number_format($paket->biaya_cod, 0, ',', '.') }}</td></tr>
         @endif
         <tr><td><strong>Dibayar pengirim di loket</strong></td><td><strong>Rp{{ number_format($paket->ongkir + $paket->biaya_cod, 0, ',', '.') }}</strong></td></tr>
+        <tr><td>Kurir</td><td>{{ $kurirPaket ? $kurirPaket->kode.' '.$kurirPaket->nama : '-' }}</td></tr>
+        <tr><td>Gagal kirim</td><td>{{ $paket->jumlah_gagal }} kali</td></tr>
     </table>
+
+    <h2>Tindakan</h2>
+    @if ($paket->status === 'Diterima')
+        <form method="POST" action="/paket/{{ $paket->id }}/transit">
+            @csrf
+            <button>Ubah ke Transit</button>
+        </form>
+
+    @elseif ($paket->status === 'Transit' || ($paket->status === 'Gagal Kirim' && $paket->jumlah_gagal < 2))
+        <form method="POST" action="/paket/{{ $paket->id }}/tugaskan">
+            @csrf
+            <select name="kurir_id" required>
+                <option value="">-- pilih kurir --</option>
+                @foreach ($kurirAktif as $k)
+                    <option value="{{ $k->id }}">{{ $k->kode }} {{ $k->nama }} ({{ $beban->get($k->id, 0) }}/20 dikirim)</option>
+                @endforeach
+            </select>
+            <button>{{ $paket->status === 'Transit' ? 'Tugaskan ke kurir' : 'Kirim ulang' }}</button>
+        </form>
+
+    @elseif ($paket->status === 'Gagal Kirim')
+        <p>Paket sudah gagal dikirim 2 kali dan tidak boleh dikirim ulang. Status berikutnya hanya Retur.</p>
+        <form method="POST" action="/paket/{{ $paket->id }}/retur">
+            @csrf
+            <input name="catatan" placeholder="Catatan (opsional)" size="30">
+            <button>Ubah ke Retur</button>
+        </form>
+
+    @elseif ($paket->status === 'Dikirim')
+        <p>Paket sedang dibawa kurir. Perubahan berikutnya (Terkirim atau Gagal Kirim) dilakukan kurir di aplikasi.</p>
+
+    @else
+        <p>Status {{ $paket->status }} bersifat final dan tidak bisa diubah.</p>
+    @endif
 
     <h2>Riwayat status</h2>
     <table border="1" cellpadding="6" cellspacing="0" width="100%">
