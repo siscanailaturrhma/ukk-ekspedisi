@@ -9,6 +9,10 @@
     <h1>{{ $paket->no_resi }}</h1>
     <p>Status: <strong>{{ $paket->status }}</strong></p>
 
+    @if ($paket->perlu_verifikasi)
+        <p style="color:#b45309"><strong>Perlu verifikasi:</strong> data berat paket ini belum ada, sehingga ongkos kirim dihitung dengan berat minimum 1 kg.</p>
+    @endif
+
     <table border="1" cellpadding="6" cellspacing="0" width="100%">
         <tr><td>Tanggal masuk</td><td>{{ $paket->tanggal_masuk->format('d-m-Y') }}</td></tr>
         <tr><td>Pengirim</td><td>{{ $paket->pelanggan->nama }} ({{ $paket->pelanggan->telepon }})</td></tr>
@@ -16,7 +20,17 @@
         <tr><td>Kota tujuan</td><td>{{ $paket->kota_tujuan }}</td></tr>
         <tr><td>Zona</td><td>{{ $paket->zona }}{{ $paket->zona_manual ? ' (zona manual)' : '' }}</td></tr>
         <tr><td>Layanan</td><td>{{ $paket->layanan }}</td></tr>
-        <tr><td>Berat</td><td>{{ $paket->berat_aktual }} kg (ditagih {{ $paket->berat_ditagih }} kg)</td></tr>
+        <tr>
+            <td>Berat</td>
+            <td>
+                @if ($paket->berat_aktual === null)
+                    belum ada (ditagih {{ $paket->berat_ditagih }} kg)
+                    <strong style="color:#b45309">- perlu verifikasi</strong>
+                @else
+                    {{ $paket->berat_aktual }} kg (ditagih {{ $paket->berat_ditagih }} kg)
+                @endif
+            </td>
+        </tr>
         <tr><td>Tarif per kg (saat input)</td><td>Rp{{ number_format($paket->tarif_per_kg_snapshot, 0, ',', '.') }}</td></tr>
         <tr><td>Ongkos kirim</td><td>Rp{{ number_format($paket->ongkir, 0, ',', '.') }}</td></tr>
         @if ($paket->is_cod)

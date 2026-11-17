@@ -7,13 +7,23 @@
     @if (session('sukses')) <p style="color:green">{{ session('sukses') }}</p> @endif
     <p><a href="/paket/tambah">+ Input paket</a></p>
 
+    @php $perluVerifikasi = $daftar->where('perlu_verifikasi', true)->count(); @endphp
+    @if ($perluVerifikasi > 0)
+        <p style="color:#b45309">{{ $perluVerifikasi }} paket perlu verifikasi (data berat belum ada). Ditandai "perlu verifikasi" pada kolom Resi.</p>
+    @endif
+
     <table border="1" cellpadding="6" cellspacing="0" width="100%">
         <tr>
             <th>Resi</th><th>Tanggal masuk</th><th>Penerima</th><th>Kota</th><th>Zona</th><th>Ongkir</th><th>Status</th>
         </tr>
         @forelse ($daftar as $p)
             <tr>
-                <td><a href="/paket/{{ $p->id }}">{{ $p->no_resi }}</a></td>
+                <td>
+                    <a href="/paket/{{ $p->id }}">{{ $p->no_resi }}</a>
+                    @if ($p->perlu_verifikasi)
+                        <br><small style="color:#b45309"><strong>perlu verifikasi</strong></small>
+                    @endif
+                </td>
                 <td>{{ $p->tanggal_masuk->format('d-m-Y') }}</td>
                 <td>{{ $p->nama_penerima }}</td>
                 <td>{{ $p->kota_tujuan }}</td>
