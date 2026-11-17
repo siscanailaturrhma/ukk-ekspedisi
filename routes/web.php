@@ -3,9 +3,11 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CekResiController;
 use App\Http\Controllers\KurirController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PaketController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\SetoranController;
+use App\Http\Controllers\TarifController;
 use App\Http\Middleware\PeranMiddleware;
 use Illuminate\Support\Facades\Route;
 
@@ -34,6 +36,12 @@ Route::middleware(['auth', PeranMiddleware::class . ':MANAJER'])
 Route::middleware(['auth', PeranMiddleware::class . ':ADMIN,MANAJER'])->group(function () {
     Route::get('/pelanggan', [PelangganController::class, 'index']);
     Route::get('/kurir', [KurirController::class, 'index']);
+});
+
+Route::middleware(['auth', PeranMiddleware::class . ':MANAJER'])->group(function () {
+    Route::get('/tarif', [TarifController::class, 'index']);
+    Route::put('/tarif/{zona}', [TarifController::class, 'update']);
+    Route::get('/laporan', [LaporanController::class, 'index']);
 });
 
 Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])->group(function () {
