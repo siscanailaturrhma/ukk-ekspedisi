@@ -33,13 +33,15 @@ Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])
 Route::middleware(['auth', PeranMiddleware::class . ':MANAJER'])
     ->get('/manajer', fn () => view('beranda', ['judul' => 'Beranda Manajer']));
 
+// Admin dan Manajer: melihat pelanggan, kurir, dan tarif.
 Route::middleware(['auth', PeranMiddleware::class . ':ADMIN,MANAJER'])->group(function () {
     Route::get('/pelanggan', [PelangganController::class, 'index']);
     Route::get('/kurir', [KurirController::class, 'index']);
+    Route::get('/tarif', [TarifController::class, 'index']);
 });
 
+// Hanya Manajer: mengubah tarif dan membaca laporan.
 Route::middleware(['auth', PeranMiddleware::class . ':MANAJER'])->group(function () {
-    Route::get('/tarif', [TarifController::class, 'index']);
     Route::put('/tarif/{zona}', [TarifController::class, 'update']);
     Route::get('/laporan', [LaporanController::class, 'index']);
 });

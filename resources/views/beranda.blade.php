@@ -16,8 +16,8 @@
         @endif
         @if (auth()->user()->role === 'MANAJER')
             <li><a href="/laporan">Laporan</a></li>
-            <li><a href="/tarif">Tarif zona</a></li>
         @endif
+        <li><a href="/tarif">Tarif zona</a></li>
         <li><a href="/pelanggan">Pelanggan</a></li>
         <li><a href="/kurir">Kurir</a></li>
     </ul>
