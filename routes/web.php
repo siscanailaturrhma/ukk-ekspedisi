@@ -27,6 +27,7 @@ Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])
 Route::middleware(['auth', PeranMiddleware::class . ':MANAJER'])
     ->get('/manajer', fn () => view('beranda', ['judul' => 'Beranda Manajer']));
 
+// Pelanggan dan kurir: Admin dan Manajer boleh melihat; hanya Admin yang boleh mengubah.
 Route::middleware(['auth', PeranMiddleware::class . ':ADMIN,MANAJER'])->group(function () {
     Route::get('/pelanggan', [PelangganController::class, 'index']);
     Route::get('/kurir', [KurirController::class, 'index']);
@@ -46,6 +47,7 @@ Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])->group(function (
     Route::post('/kurir/{kurir}/reset-password', [KurirController::class, 'reset']);
     Route::post('/kurir/{kurir}/status', [KurirController::class, 'ubahStatus']);
 
+    // Paket (Admin). "/paket/tambah" dan "/paket/cek-zona" harus di atas "/paket/{paket}".
     Route::get('/paket', [PaketController::class, 'index']);
     Route::get('/paket/tambah', [PaketController::class, 'create']);
     Route::post('/paket/cek-zona', [PaketController::class, 'cekZona']);

@@ -31,7 +31,7 @@ class PaketController extends Controller
         ]);
     }
 
-    // Pratinjau zona & biaya untuk form (tidak menyimpan apa pun).
+    // Pratinjau zona dan biaya untuk form input (tidak menyimpan apa pun).
     public function cekZona(Request $r, WilayahService $wilayah, OngkirService $ongkir)
     {
         $d = $r->validate([
@@ -43,20 +43,14 @@ class PaketController extends Controller
         ], [
             'kota_tujuan.required' => 'Kota tujuan wajib diisi.',
             'berat.required' => 'Berat wajib diisi.',
-            'berat.numeric' => 'Berat harus berupa angka.',
             'berat.gt' => 'Berat harus lebih dari 0.',
-            'nilai_cod.integer' => 'Nilai COD harus berupa angka bulat (rupiah).',
         ]);
 
-        $zona = $wilayah->zonaUntukKota($d['kota_tujuan']);
-        $manual = false;
+        $manual = !empty($d['zona_manual']);
+        $zona = $manual ? (int) $d['zona_manual'] : $wilayah->zonaUntukKota($d['kota_tujuan']);
 
         if ($zona === null) {
-            if (empty($d['zona_manual'])) {
-                return response()->json(['zona_ditemukan' => false]);
-            }
-            $zona = (int) $d['zona_manual'];
-            $manual = true;
+            return response()->json(['zona_ditemukan' => false]);
         }
 
         $hitung = $ongkir->hitungUntukZona($zona, (float) $d['berat'], $d['layanan']);
@@ -64,7 +58,7 @@ class PaketController extends Controller
 
         return response()->json([
             'zona_ditemukan' => true,
-            'zona' => 'Zona ' . $zona,
+            'zona' => "Zona {$zona}",
             'manual' => $manual,
             'tarif_per_kg' => $hitung['tarif_per_kg_snapshot'],
             'ongkir' => $hitung['ongkir'],
@@ -108,20 +102,14 @@ class PaketController extends Controller
             throw ValidationException::withMessages(['telepon_penerima' => $e->getMessage()]);
         }
 
-        // Zona: tentukan otomatis dulu dari Pusat Wilayah.
-        // Pilihan manual Admin hanya dipakai bila zona tidak dapat ditentukan otomatis.
-        $zona = $wilayah->zonaUntukKota($d['kota_tujuan']);
-        $zonaManual = false;
+        // Zona: pilihan manual Admin, atau otomatis dari Pusat Wilayah.
+        $zonaManual = !empty($d['zona_manual']);
+        $zona = $zonaManual ? (int) $d['zona_manual'] : $wilayah->zonaUntukKota($d['kota_tujuan']);
 
         if ($zona === null) {
-            if (empty($d['zona_manual'])) {
-                throw ValidationException::withMessages([
-                    'zona_manual' => 'Zona kota tujuan tidak dapat ditentukan otomatis. Pilih zona secara manual.',
-                ]);
-            }
-
-            $zona = (int) $d['zona_manual'];
-            $zonaManual = true;
+            throw ValidationException::withMessages([
+                'zona_manual' => 'Zona kota tujuan tidak dapat ditentukan otomatis. Pilih zona secara manual.',
+            ]);
         }
 
         $isCod = $r->boolean('is_cod');
