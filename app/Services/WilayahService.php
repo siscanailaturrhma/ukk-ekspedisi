@@ -8,7 +8,14 @@ use Throwable;
 
 class WilayahService
 {
-
+    /**
+     * Zona (1-3) dari kota tujuan, atau null bila:
+     *  - layanan tidak tersedia (mati, timeout, URL salah),
+     *  - API key ditolak (401) atau parameter salah (400),
+     *  - kota tidak dikenal (respons 200 dengan "zona": null).
+     * Null berarti Admin mengisi zona manual dan paket ditandai "zona manual".
+     * Tidak pernah melempar error ke pemanggil, sehingga loket tetap bisa menerima paket.
+     */
     public function zonaUntukKota(string $kota): ?int
     {
         $url = config('services.pusat_wilayah.url');
@@ -20,10 +27,11 @@ class WilayahService
         }
 
         try {
+            // Batas waktu dilonggarkan: koneksi/SSL ke layanan bisa lambat di jaringan tertentu.
             $res = Http::withHeaders(['X-API-Key' => $key])
                 ->acceptJson()
-                ->connectTimeout(3)
-                ->timeout(5)
+                ->connectTimeout(10)
+                ->timeout(15)
                 ->get(rtrim($url, '/') . '/wilayah', ['kota' => $kota]);
 
             if (!$res->successful()) {
