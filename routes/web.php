@@ -5,6 +5,7 @@ use App\Http\Controllers\CekResiController;
 use App\Http\Controllers\KurirController;
 use App\Http\Controllers\PaketController;
 use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\SetoranController;
 use App\Http\Middleware\PeranMiddleware;
 use Illuminate\Support\Facades\Route;
 
@@ -14,7 +15,7 @@ Route::get('/cek-resi', [CekResiController::class, 'index'])->middleware('thrott
 
 Route::middleware('guest')->group(function () {
     Route::view('/login', 'login')->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1'); 
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 });
 
 Route::middleware('auth')->group(function () {
@@ -57,4 +58,7 @@ Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])->group(function (
     Route::post('/paket/{paket}/transit', [PaketController::class, 'transit']);
     Route::post('/paket/{paket}/tugaskan', [PaketController::class, 'tugaskan']);
     Route::post('/paket/{paket}/retur', [PaketController::class, 'retur']);
+
+    Route::get('/setoran', [SetoranController::class, 'index']);
+    Route::post('/setoran/{paket}', [SetoranController::class, 'store']);
 });
