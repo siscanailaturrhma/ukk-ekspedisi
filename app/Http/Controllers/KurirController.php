@@ -68,6 +68,9 @@ class KurirController extends Controller
 
         $kurir->update(['password' => $r->password, 'wajib_ganti_password' => true]);
 
+        // Sesi lama di APK dicabut: kurir harus login lagi dengan password sementara.
+        $kurir->tokens()->delete();
+
         return redirect('/kurir')->with('sukses', "Password {$kurir->kode} direset. Kurir wajib menggantinya saat login berikutnya.");
     }
 
@@ -88,6 +91,11 @@ class KurirController extends Controller
         }
 
         $kurir->update(['aktif' => !$kurir->aktif]);
+
+        // Kurir yang baru dinonaktifkan tidak boleh tetap login di APK.
+        if (!$kurir->aktif) {
+            $kurir->tokens()->delete();
+        }
 
         return redirect('/kurir')->with('sukses', $kurir->aktif ? 'Kurir diaktifkan.' : 'Kurir dinonaktifkan.');
     }
