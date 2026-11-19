@@ -1,55 +1,91 @@
-<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="UTF-8"><title>Input Paket</title></head>
-<body style="font-family:sans-serif;max-width:480px;margin:40px auto">
-    <p><a href="/paket">&larr; Daftar paket</a></p>
-    <h1>Input Paket</h1>
-    <form method="POST" action="/paket" id="formPaket">
+@extends('layouts.panel')
+@section('judul', 'Input Paket')
+@section('isi')
+@php
+    $in = 'mt-1 w-full rounded-lg border border-garis px-3 py-2 text-sm focus:border-aksen focus:outline-none';
+    $tampilManual = $errors->has('zona_manual') || old('zona_manual');
+@endphp
+<div class="max-w-xl">
+    <a href="/paket" class="text-sm text-navy underline">&larr; Daftar paket</a>
+    <h1 class="mt-2 text-2xl font-bold text-navy">Input Paket</h1>
+
+    <form method="POST" action="/paket" id="formPaket" class="mt-4 space-y-4 rounded-xl border border-garis p-6">
         @csrf
 
-        <p>Pengirim<br>
-            <select name="pelanggan_id" required style="width:100%">
+        <div>
+            <label for="pelanggan_id" class="block text-sm font-semibold">Pengirim</label>
+            <select id="pelanggan_id" name="pelanggan_id" required class="{{ $in }}">
                 <option value="">-- pilih pelanggan --</option>
                 @foreach ($pelanggan as $p)
                     <option value="{{ $p->id }}" @selected(old('pelanggan_id') == $p->id)>{{ $p->nama }} ({{ $p->telepon }})</option>
                 @endforeach
             </select>
-        </p>
+        </div>
 
-        <p>Nama penerima<br><input name="nama_penerima" value="{{ old('nama_penerima') }}" required style="width:100%"></p>
-        <p>Telepon penerima<br><input name="telepon_penerima" value="{{ old('telepon_penerima') }}" required style="width:100%"></p>
-        <p>Alamat penerima (opsional)<br><input name="alamat_penerima" value="{{ old('alamat_penerima') }}" style="width:100%"></p>
-        <p>Kota tujuan<br><input name="kota_tujuan" value="{{ old('kota_tujuan') }}" required style="width:100%"></p>
+        <div>
+            <label class="block text-sm font-semibold">Nama penerima</label>
+            <input name="nama_penerima" value="{{ old('nama_penerima') }}" required class="{{ $in }}">
+        </div>
+        <div>
+            <label class="block text-sm font-semibold">Telepon penerima</label>
+            <input name="telepon_penerima" value="{{ old('telepon_penerima') }}" required class="{{ $in }}">
+        </div>
+        <div>
+            <label class="block text-sm font-semibold">Alamat penerima (opsional)</label>
+            <input name="alamat_penerima" value="{{ old('alamat_penerima') }}" class="{{ $in }}">
+        </div>
+        <div>
+            <label class="block text-sm font-semibold">Kota tujuan</label>
+            <input name="kota_tujuan" value="{{ old('kota_tujuan') }}" required class="{{ $in }}">
+        </div>
 
-        @php $tampilManual = $errors->has('zona_manual') || old('zona_manual'); @endphp
-        <p id="zonaBox" @if (!$tampilManual) hidden @endif>Zona<br>
-            <select name="zona_manual" id="zonaManual" style="width:100%" @disabled(!$tampilManual)>
+        <div id="zonaBox" @if (!$tampilManual) hidden @endif>
+            <label class="block text-sm font-semibold">Zona</label>
+            <select name="zona_manual" id="zonaManual" class="{{ $in }}" @disabled(!$tampilManual)>
                 <option value="">-- pilih zona --</option>
                 @foreach ($zonaList as $z)
                     <option value="{{ $z->zona }}" @selected(old('zona_manual') == $z->zona)>Zona {{ $z->zona }}: {{ $z->nama_zona }} (manual)</option>
                 @endforeach
             </select>
-            <small>Zona kota ini tidak ditemukan otomatis. Pilih manual, lalu klik Cek lagi.</small>
-        </p>
+            <p class="mt-1 text-xs text-slate-500">Zona kota ini tidak ditemukan otomatis. Pilih manual, lalu klik Cek lagi.</p>
+        </div>
 
-        <p>Berat (kg)<br><input name="berat" type="number" step="0.01" min="0.01" value="{{ old('berat') }}" required style="width:100%"></p>
+        <div>
+            <label class="block text-sm font-semibold">Berat (kg)</label>
+            <input name="berat" type="number" step="0.01" min="0.01" value="{{ old('berat') }}" required class="{{ $in }}">
+        </div>
 
-        <p>Layanan<br>
-            <select name="layanan" style="width:100%">
+        <div>
+            <label class="block text-sm font-semibold">Layanan</label>
+            <select name="layanan" class="{{ $in }}">
                 <option value="REGULER" @selected(old('layanan') === 'REGULER')>Reguler</option>
                 <option value="EXPRESS" @selected(old('layanan') === 'EXPRESS')>Express (+50%)</option>
             </select>
-        </p>
+        </div>
 
-        <p><label><input type="checkbox" name="is_cod" value="1" @checked(old('is_cod'))> Paket COD</label></p>
-        <p>Nilai COD (Rp, isi bila COD)<br><input name="nilai_cod" type="number" min="1" value="{{ old('nilai_cod') }}" style="width:100%"></p>
+        <label class="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" name="is_cod" value="1" @checked(old('is_cod'))> Paket COD
+        </label>
+        <div>
+            <label class="block text-sm font-semibold">Nilai COD (Rp, isi bila COD)</label>
+            <input name="nilai_cod" type="number" min="1" value="{{ old('nilai_cod') }}" class="{{ $in }}">
+        </div>
 
-        <p><button type="button" id="cekZona">Cek zona &amp; biaya</button></p>
+        <button type="button" id="cekZona" class="rounded-lg border border-garis px-4 py-2 text-sm font-semibold text-navy hover:bg-pale">Cek zona &amp; biaya</button>
         <div id="hasilPratinjau"></div>
 
-        @foreach ($errors->all() as $e) <p style="color:#b91c1c">{{ $e }}</p> @endforeach
-        <button>Simpan</button> <a href="/paket">Batal</a>
+        @if ($errors->any())
+            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+                @foreach ($errors->all() as $e) <p>{{ $e }}</p> @endforeach
+            </div>
+        @endif
+
+        <div class="flex items-center gap-3">
+            <button class="rounded-lg bg-navy px-5 py-2 text-sm font-semibold text-white hover:opacity-90">Simpan</button>
+            <a href="/paket" class="text-sm text-navy underline">Batal</a>
+        </div>
     </form>
+</div>
 
 <script>
 (function () {
@@ -63,7 +99,7 @@
     function pesan(teks) {
         hasil.innerHTML = '';
         const d = document.createElement('p');
-        d.style.color = '#b91c1c';
+        d.className = 'text-sm text-red-700';
         d.textContent = teks;
         hasil.appendChild(d);
     }
@@ -112,11 +148,11 @@
                 return;
             }
             hasil.innerHTML = `
-                <table border="1" cellpadding="6" style="border-collapse:collapse;width:100%;margin-bottom:12px">
-                    <tr><td colspan="2">${j.zona}${j.manual ? ' (manual)' : ''} &middot; ${rp(j.tarif_per_kg)}/kg</td></tr>
-                    <tr><td>Ongkir</td><td align="right">${rp(j.ongkir)}</td></tr>
-                    <tr><td>Biaya COD</td><td align="right">${rp(j.biaya_cod)}</td></tr>
-                    <tr><td><b>Total dibayar pengirim</b></td><td align="right"><b>${rp(j.total)}</b></td></tr>
+                <table class="w-full border border-garis text-sm">
+                    <tr class="border-b border-garis bg-sisi"><td class="px-3 py-2" colspan="2">${j.zona}${j.manual ? ' (manual)' : ''} &middot; ${rp(j.tarif_per_kg)}/kg</td></tr>
+                    <tr class="border-b border-garis"><td class="px-3 py-2">Ongkir</td><td class="px-3 py-2 text-right">${rp(j.ongkir)}</td></tr>
+                    <tr class="border-b border-garis"><td class="px-3 py-2">Biaya COD</td><td class="px-3 py-2 text-right">${rp(j.biaya_cod)}</td></tr>
+                    <tr><td class="px-3 py-2 font-bold">Total dibayar pengirim</td><td class="px-3 py-2 text-right font-bold">${rp(j.total)}</td></tr>
                 </table>`;
         } catch (err) {
             pesan('Gagal menghubungi server. Coba lagi.');
@@ -124,5 +160,4 @@
     });
 })();
 </script>
-</body>
-</html>
+@endsection

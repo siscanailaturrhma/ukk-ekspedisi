@@ -1,39 +1,44 @@
-<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="UTF-8"><title>Paket</title></head>
-<body style="font-family:sans-serif;max-width:1000px;margin:40px auto">
-    <p><a href="/dashboard">&larr; Beranda</a></p>
-    <h1>Paket</h1>
-    @if (session('sukses')) <p style="color:green">{{ session('sukses') }}</p> @endif
-    <p><a href="/paket/tambah">+ Input paket</a></p>
+@extends('layouts.panel')
+@section('judul', 'Data Paket')
+@section('isi')
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-navy">Data Paket</h1>
+            <p class="text-sm text-slate-500">100 paket terbaru</p>
+        </div>
+        <a href="/paket/tambah" class="rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white hover:opacity-90">+ Tambah Paket</a>
+    </div>
 
-    @php $perluVerifikasi = $daftar->where('perlu_verifikasi', true)->count(); @endphp
-    @if ($perluVerifikasi > 0)
-        <p style="color:#b45309">{{ $perluVerifikasi }} paket perlu verifikasi (data berat belum ada). Ditandai "perlu verifikasi" pada kolom Resi.</p>
-    @endif
-
-    <table border="1" cellpadding="6" cellspacing="0" width="100%">
-        <tr>
-            <th>Resi</th><th>Tanggal masuk</th><th>Penerima</th><th>Kota</th><th>Zona</th><th>Ongkir</th><th>Status</th>
-        </tr>
-        @forelse ($daftar as $p)
-            <tr>
-                <td>
-                    <a href="/paket/{{ $p->id }}">{{ $p->no_resi }}</a>
-                    @if ($p->perlu_verifikasi)
-                        <br><small style="color:#b45309"><strong>perlu verifikasi</strong></small>
-                    @endif
-                </td>
-                <td>{{ $p->tanggal_masuk->format('d-m-Y') }}</td>
-                <td>{{ $p->nama_penerima }}</td>
-                <td>{{ $p->kota_tujuan }}</td>
-                <td>{{ $p->zona }}{{ $p->zona_manual ? ' (manual)' : '' }}</td>
-                <td>Rp{{ number_format($p->ongkir, 0, ',', '.') }}</td>
-                <td>{{ $p->status }}</td>
-            </tr>
-        @empty
-            <tr><td colspan="7">Belum ada paket.</td></tr>
-        @endforelse
-    </table>
-</body>
-</html>
+    <div class="overflow-x-auto rounded-xl border border-garis">
+        <table class="w-full text-left text-sm">
+            <thead class="border-b border-garis bg-sisi">
+                <tr>
+                    <th class="px-4 py-3">No. Resi</th>
+                    <th class="px-4 py-3">Tanggal masuk</th>
+                    <th class="px-4 py-3">Penerima</th>
+                    <th class="px-4 py-3">Kota</th>
+                    <th class="px-4 py-3">Zona</th>
+                    <th class="px-4 py-3">Ongkir</th>
+                    <th class="px-4 py-3">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($daftar as $p)
+                    <tr class="border-b border-garis last:border-0">
+                        <td class="whitespace-nowrap px-4 py-3"><a href="/paket/{{ $p->id }}" class="font-semibold text-navy underline">{{ $p->no_resi }}</a></td>
+                        <td class="whitespace-nowrap px-4 py-3">{{ $p->tanggal_masuk->format('d-m-Y') }}</td>
+                        <td class="px-4 py-3">{{ $p->nama_penerima }}</td>
+                        <td class="px-4 py-3">{{ $p->kota_tujuan }}</td>
+                        <td class="whitespace-nowrap px-4 py-3">{{ $p->zona }}{{ $p->zona_manual ? ' (manual)' : '' }}</td>
+                        <td class="whitespace-nowrap px-4 py-3">Rp{{ number_format($p->ongkir, 0, ',', '.') }}</td>
+                        <td class="px-4 py-3">
+                            <span class="inline-block rounded-full border border-garis bg-pale px-3 py-0.5 text-xs font-semibold text-navy">{{ $p->status }}</span>
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Belum ada paket.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+@endsection
