@@ -1,22 +1,38 @@
-<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="UTF-8"><title>Kurir</title></head>
-<body style="font-family:sans-serif;max-width:420px;margin:40px auto">
-    <h1>{{ $k->exists ? 'Ubah' : 'Tambah' }} Kurir {{ $k->kode }}</h1>
-    <form method="POST" action="{{ $k->exists ? '/kurir/'.$k->id : '/kurir' }}">
+@extends('layouts.panel')
+@section('judul', $p->exists ? 'Ubah Pelanggan' : 'Tambah Pelanggan')
+@section('isi')
+@php $in = 'mt-1 w-full rounded-lg border border-garis px-3 py-2 text-sm focus:border-aksen focus:outline-none'; @endphp
+<div class="max-w-md">
+    <a href="/pelanggan" class="text-sm text-navy underline">&larr; Data Pelanggan</a>
+    <h1 class="mt-2 text-2xl font-bold text-navy">{{ $p->exists ? 'Ubah' : 'Tambah' }} Pelanggan</h1>
+
+    <form method="POST" action="{{ $p->exists ? '/pelanggan/'.$p->id : '/pelanggan' }}" class="mt-4 space-y-4 rounded-xl border border-garis p-6">
         @csrf
-        @if ($k->exists) @method('PUT') @endif
+        @if ($p->exists) @method('PUT') @endif
 
-        <p>Nama<br><input name="nama" value="{{ old('nama', $k->nama) }}" required style="width:100%"></p>
-        <p>Telepon<br><input name="telepon" value="{{ old('telepon', $k->telepon) }}" required style="width:100%"></p>
+        <div>
+            <label class="block text-sm font-semibold">Nama</label>
+            <input name="nama" value="{{ old('nama', $p->nama) }}" required class="{{ $in }}">
+        </div>
+        <div>
+            <label class="block text-sm font-semibold">Telepon</label>
+            <input name="telepon" value="{{ old('telepon', $p->telepon) }}" required class="{{ $in }}">
+        </div>
+        <div>
+            <label class="block text-sm font-semibold">Alamat (opsional)</label>
+            <input name="alamat" value="{{ old('alamat', $p->alamat) }}" class="{{ $in }}">
+        </div>
 
-        @unless ($k->exists)
-            <p>Password sementara (min. 8 karakter)<br><input type="text" name="password" required style="width:100%"></p>
-            <p><small>Kode kurir dibuat otomatis. Kurir wajib mengganti password saat login pertama.</small></p>
-        @endunless
+        @if ($errors->any())
+            <div class="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+                @foreach ($errors->all() as $e) <p>{{ $e }}</p> @endforeach
+            </div>
+        @endif
 
-        @foreach ($errors->all() as $e) <p style="color:#b91c1c">{{ $e }}</p> @endforeach
-        <button>Simpan</button> <a href="/kurir">Batal</a>
+        <div class="flex items-center gap-3">
+            <button class="rounded-lg bg-navy px-5 py-2 text-sm font-semibold text-white hover:opacity-90">Simpan</button>
+            <a href="/pelanggan" class="text-sm text-navy underline">Batal</a>
+        </div>
     </form>
-</body>
-</html>
+</div>
+@endsection

@@ -1,41 +1,43 @@
-<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="UTF-8"><title>Kurir</title></head>
-<body style="font-family:sans-serif;max-width:900px;margin:40px auto">
-    <p><a href="/dashboard">&larr; Beranda</a></p>
-    <h1>Kurir</h1>
-    @if (session('sukses')) <p style="color:green">{{ session('sukses') }}</p> @endif
-    @foreach ($errors->all() as $e) <p style="color:#b91c1c">{{ $e }}</p> @endforeach
-
-    @if (auth()->user()->role === 'ADMIN')
-        <p><a href="/kurir/tambah">+ Tambah kurir</a></p>
+@extends('layouts.panel')
+@section('judul', 'Data Pelanggan')
+@section('isi')
+@php $admin = auth()->user()->role === 'ADMIN'; @endphp
+<div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+        <h1 class="text-2xl font-bold text-navy">Data Pelanggan</h1>
+        @unless ($admin)
+            <p class="text-sm text-slate-500">Hanya dapat dilihat. Perubahan data dilakukan Admin.</p>
+        @endunless
+    </div>
+    @if ($admin)
+        <a href="/pelanggan/tambah" class="rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white hover:opacity-90">+ Tambah Pelanggan</a>
     @endif
+</div>
 
-    <table border="1" cellpadding="6" cellspacing="0" width="100%">
-        <tr>
-            <th>Kode</th><th>Nama</th><th>Telepon</th><th>Status</th>
-            @if (auth()->user()->role === 'ADMIN') <th>Aksi</th> @endif
-        </tr>
-        @forelse ($daftar as $k)
+<div class="overflow-x-auto rounded-xl border border-garis">
+    <table class="w-full text-left text-sm">
+        <thead class="border-b border-garis bg-sisi">
             <tr>
-                <td>{{ $k->kode }}</td>
-                <td>{{ $k->nama }}</td>
-                <td>{{ $k->telepon }}</td>
-                <td>{{ $k->aktif ? 'Aktif' : 'Nonaktif' }}</td>
-                @if (auth()->user()->role === 'ADMIN')
-                    <td>
-                        <a href="/kurir/{{ $k->id }}/ubah">Ubah</a> |
-                        <a href="/kurir/{{ $k->id }}/reset-password">Reset password</a> |
-                        <form method="POST" action="/kurir/{{ $k->id }}/status" style="display:inline">
-                            @csrf
-                            <button>{{ $k->aktif ? 'Nonaktifkan' : 'Aktifkan' }}</button>
-                        </form>
-                    </td>
-                @endif
+                <th class="px-4 py-3">Nama</th>
+                <th class="px-4 py-3">Telepon</th>
+                <th class="px-4 py-3">Alamat</th>
+                @if ($admin) <th class="px-4 py-3"></th> @endif
             </tr>
-        @empty
-            <tr><td colspan="5">Belum ada kurir.</td></tr>
-        @endforelse
+        </thead>
+        <tbody>
+            @forelse ($daftar as $p)
+                <tr class="border-b border-garis last:border-0">
+                    <td class="px-4 py-3">{{ $p->nama }}</td>
+                    <td class="whitespace-nowrap px-4 py-3">{{ $p->telepon }}</td>
+                    <td class="px-4 py-3">{{ $p->alamat }}</td>
+                    @if ($admin)
+                        <td class="px-4 py-3"><a href="/pelanggan/{{ $p->id }}/ubah" class="font-semibold text-navy underline">Ubah</a></td>
+                    @endif
+                </tr>
+            @empty
+                <tr><td colspan="{{ $admin ? 4 : 3 }}" class="px-4 py-6 text-center text-slate-500">Belum ada pelanggan.</td></tr>
+            @endforelse
+        </tbody>
     </table>
-</body>
-</html>
+</div>
+@endsection
