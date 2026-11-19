@@ -28,6 +28,8 @@
                         <a href="/kurir/{{ $k->id }}/reset-password">Reset password</a> |
                         <form method="POST" action="/kurir/{{ $k->id }}/status" style="display:inline">
                             @csrf
+                            {{-- Tujuan tombol ini: 0 = nonaktifkan, 1 = aktifkan --}}
+                            <input type="hidden" name="aktif" value="{{ $k->aktif ? 0 : 1 }}">
                             <button>{{ $k->aktif ? 'Nonaktifkan' : 'Aktifkan' }}</button>
                         </form>
                     </td>

@@ -74,10 +74,23 @@ class KurirController extends Controller
         return redirect('/kurir')->with('sukses', "Password {$kurir->kode} direset. Kurir wajib menggantinya saat login berikutnya.");
     }
 
-    public function ubahStatus(Kurir $kurir)
+    public function ubahStatus(Request $r, Kurir $kurir)
     {
+        // Tujuan dikirim dari tombol (1 = aktifkan, 0 = nonaktifkan), bukan sekadar membalik status.
+        $r->validate(['aktif' => 'required|in:0,1'], [
+            'aktif.required' => 'Halaman sudah usang. Muat ulang halaman kurir lalu coba lagi.',
+            'aktif.in' => 'Tindakan tidak valid.',
+        ]);
+        $tujuan = $r->boolean('aktif');
+
+        // Status sudah sesuai tujuan (misalnya halaman belum dimuat ulang): tidak ada yang diubah.
+        if ($kurir->aktif === $tujuan) {
+            return redirect('/kurir')->with('sukses',
+                "{$kurir->kode} sudah " . ($tujuan ? 'aktif' : 'nonaktif') . '. Tampilan sudah diperbarui.');
+        }
+
         // Kurir yang masih membawa paket Dikirim tidak boleh dinonaktifkan.
-        if ($kurir->aktif) {
+        if (!$tujuan) {
             $masihBawa = DB::table('paket')
                 ->where('kurir_id', $kurir->id)
                 ->where('status', 'Dikirim')
@@ -90,14 +103,14 @@ class KurirController extends Controller
             }
         }
 
-        $kurir->update(['aktif' => !$kurir->aktif]);
+        $kurir->update(['aktif' => $tujuan]);
 
         // Kurir yang baru dinonaktifkan tidak boleh tetap login di APK.
-        if (!$kurir->aktif) {
+        if (!$tujuan) {
             $kurir->tokens()->delete();
         }
 
-        return redirect('/kurir')->with('sukses', $kurir->aktif ? 'Kurir diaktifkan.' : 'Kurir dinonaktifkan.');
+        return redirect('/kurir')->with('sukses', $tujuan ? 'Kurir diaktifkan.' : 'Kurir dinonaktifkan.');
     }
 
     private function data(Request $r, TeleponService $tel): array
