@@ -2,10 +2,13 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CekResiController;
+use App\Http\Controllers\ImporController;
 use App\Http\Controllers\KurirController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PaketController;
 use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\PenugasanController;
+use App\Http\Controllers\RekapCodController;
 use App\Http\Controllers\SetoranController;
 use App\Http\Controllers\TarifController;
 use App\Http\Middleware\PeranMiddleware;
@@ -33,17 +36,16 @@ Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])
 Route::middleware(['auth', PeranMiddleware::class . ':MANAJER'])
     ->get('/manajer', fn () => view('beranda', ['judul' => 'Beranda Manajer']));
 
-// Admin dan Manajer: melihat pelanggan, kurir, dan tarif.
 Route::middleware(['auth', PeranMiddleware::class . ':ADMIN,MANAJER'])->group(function () {
     Route::get('/pelanggan', [PelangganController::class, 'index']);
     Route::get('/kurir', [KurirController::class, 'index']);
     Route::get('/tarif', [TarifController::class, 'index']);
 });
 
-// Hanya Manajer: mengubah tarif dan membaca laporan.
 Route::middleware(['auth', PeranMiddleware::class . ':MANAJER'])->group(function () {
     Route::put('/tarif/{zona}', [TarifController::class, 'update']);
     Route::get('/laporan', [LaporanController::class, 'index']);
+    Route::get('/rekap-cod', [RekapCodController::class, 'index']);
 });
 
 Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])->group(function () {
@@ -69,6 +71,13 @@ Route::middleware(['auth', PeranMiddleware::class . ':ADMIN'])->group(function (
     Route::post('/paket/{paket}/tugaskan', [PaketController::class, 'tugaskan']);
     Route::post('/paket/{paket}/retur', [PaketController::class, 'retur']);
 
+    Route::get('/penugasan', [PenugasanController::class, 'index']);
+    Route::post('/penugasan', [PenugasanController::class, 'store']);
+
     Route::get('/setoran', [SetoranController::class, 'index']);
     Route::post('/setoran/{paket}', [SetoranController::class, 'store']);
+
+    Route::get('/impor', [ImporController::class, 'index']);
+    Route::get('/impor/template', [ImporController::class, 'template']);
+    Route::post('/impor', [ImporController::class, 'store']);
 });

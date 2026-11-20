@@ -1,78 +1,121 @@
-<!DOCTYPE html>
-<html lang="id">
-<head><meta charset="UTF-8"><title>Laporan</title></head>
-<body style="font-family:sans-serif;max-width:760px;margin:40px auto">
-    <p><a href="/manajer">&larr; Beranda</a></p>
-    <h1>Laporan</h1>
+@extends('layouts.panel')
+@section('judul', 'Laporan Operasional')
+@section('isi')
+@php
+    $rp = fn ($n) => 'Rp' . number_format((int) $n, 0, ',', '.');
+    $urut = ['Diterima', 'Transit', 'Dikirim', 'Terkirim', 'Gagal Kirim', 'Retur'];
+    $jumlahStatus = $perStatus->pluck('n', 'status');
+    $totalPendapatan = $perZona->sum(fn ($z) => $z->ongkir + $z->biaya_cod);
+    $in = 'mt-1 rounded-lg border border-garis px-3 py-2 text-sm';
+@endphp
+<div class="max-w-5xl">
+    <a href="/manajer" class="text-sm text-navy underline">&larr; Beranda</a>
+    <h1 class="mt-2 text-2xl font-bold text-navy">Laporan Operasional</h1>
+    <p class="text-sm text-slate-500">Pilih rentang tanggal berdasarkan tanggal paket masuk.</p>
 
-    @foreach ($errors->all() as $e) <p style="color:#b91c1c">{{ $e }}</p> @endforeach
+    @if ($errors->any())
+        <div class="mt-4 rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+            @foreach ($errors->all() as $e) <p>{{ $e }}</p> @endforeach
+        </div>
+    @endif
 
-    <form method="GET" action="/laporan" style="margin-bottom:20px">
-        Tanggal masuk dari
-        <input type="date" name="dari" value="{{ $dari }}">
-        sampai
-        <input type="date" name="sampai" value="{{ $sampai }}">
-        <button>Tampilkan</button>
+    {{-- Filter tanggal --}}
+    <form method="GET" action="/laporan" class="mt-5 flex flex-wrap items-end gap-3">
+        <div>
+            <label class="block text-xs font-semibold">Tanggal awal</label>
+            <input type="date" name="dari" value="{{ $dari }}" class="{{ $in }}">
+        </div>
+        <div>
+            <label class="block text-xs font-semibold">Tanggal akhir</label>
+            <input type="date" name="sampai" value="{{ $sampai }}" class="{{ $in }}">
+        </div>
+        <button class="rounded-lg bg-navy px-5 py-2 text-sm font-semibold text-white hover:opacity-90">Tampilkan</button>
     </form>
 
-    <h2>Laporan pengiriman</h2>
-    <p>Paket yang masuk di loket pada periode ini: <b>{{ $ringkas->jumlah }}</b>, menurut status saat ini.</p>
-    @if ($perStatus->isEmpty())
-        <p>Tidak ada paket pada rentang tanggal ini.</p>
-    @else
-        <table border="1" cellpadding="6" style="border-collapse:collapse;margin-bottom:24px">
-            <tr><th>Status</th><th>Jumlah</th></tr>
-            @foreach ($perStatus as $s)
-                <tr><td>{{ $s->status }}</td><td align="right">{{ $s->n }}</td></tr>
-            @endforeach
-        </table>
-    @endif
+    {{-- Ringkasan --}}
+    <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="rounded-xl border border-garis bg-sisi p-4">
+            <p class="text-xs text-slate-500">Total paket periode ini</p>
+            <p class="mt-2 text-3xl font-bold text-navy">{{ number_format($ringkas->jumlah ?? 0, 0, ',', '.') }}</p>
+        </div>
+        <div class="rounded-xl border border-garis bg-sisi p-4">
+            <p class="text-xs text-slate-500">Pendapatan ongkir + COD</p>
+            <p class="mt-2 text-3xl font-bold text-navy">{{ $rp($totalPendapatan) }}</p>
+        </div>
+    </div>
 
-    <h2>Pendapatan per zona</h2>
-    @if ($perZona->isEmpty())
-        <p>Tidak ada paket pada rentang tanggal ini.</p>
-    @else
-        <table border="1" cellpadding="6" style="border-collapse:collapse;margin-bottom:24px;width:100%">
-            <tr><th>Zona</th><th>Paket</th><th>Ongkir</th><th>Biaya COD</th><th>Total</th></tr>
-            @foreach ($perZona as $z)
-                <tr>
-                    <td>{{ $z->zona }} - {{ $z->nama_zona }}</td>
-                    <td align="right">{{ $z->jumlah }}</td>
-                    <td align="right">Rp{{ number_format($z->ongkir, 0, ',', '.') }}</td>
-                    <td align="right">Rp{{ number_format($z->biaya_cod, 0, ',', '.') }}</td>
-                    <td align="right"><b>Rp{{ number_format($z->ongkir + $z->biaya_cod, 0, ',', '.') }}</b></td>
-                </tr>
+    {{-- Jumlah paket menurut status --}}
+    <div class="mt-5 rounded-xl border border-garis p-4">
+        <h2 class="text-base font-semibold text-navy">Jumlah paket menurut status</h2>
+        <div class="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            @foreach ($urut as $s)
+                <div>
+                    <span class="inline-block rounded-full border border-garis bg-pale px-3 py-0.5 text-xs font-semibold text-navy">{{ $s }}</span>
+                    <p class="mt-2 text-2xl font-bold">{{ number_format($jumlahStatus->get($s, 0), 0, ',', '.') }}</p>
+                </div>
             @endforeach
-            <tr>
-                <td><b>Jumlah</b></td>
-                <td align="right"><b>{{ $perZona->sum('jumlah') }}</b></td>
-                <td align="right"><b>Rp{{ number_format($perZona->sum('ongkir'), 0, ',', '.') }}</b></td>
-                <td align="right"><b>Rp{{ number_format($perZona->sum('biaya_cod'), 0, ',', '.') }}</b></td>
-                <td align="right"><b>Rp{{ number_format($perZona->sum('ongkir') + $perZona->sum('biaya_cod'), 0, ',', '.') }}</b></td>
-            </tr>
-        </table>
-    @endif
+        </div>
+    </div>
 
-    <h2>Rekap COD per kurir</h2>
-    <p><small>Semua paket COD berstatus Terkirim sampai hari ini (tidak dibatasi periode di atas).</small></p>
-    @if ($rekapCod->isEmpty())
-        <p>Belum ada paket COD Terkirim.</p>
-    @else
-        <table border="1" cellpadding="6" style="border-collapse:collapse;width:100%">
-            <tr><th>Kurir</th><th>Belum disetor</th><th>Sudah disetor</th></tr>
-            @foreach ($rekapCod as $k)
-                <tr>
-                    <td>{{ $k->kode }} - {{ $k->nama }}</td>
-                    <td align="right">Rp{{ number_format($k->belum, 0, ',', '.') }}</td>
-                    <td align="right">Rp{{ number_format($k->sudah, 0, ',', '.') }}</td>
-                </tr>
-            @endforeach
-            <tr>
-                <td><b>Jumlah</b></td>
-                <td align="right"><b>Rp{{ number_format($rekapCod->sum('belum'), 0, ',', '.') }}</b></td>
-                <td align="right"><b>Rp{{ number_format($rekapCod->sum('sudah'), 0, ',', '.') }}</b></td>
-            </tr>
-        </table>
-    @endif
-</body>
-</html>
+    <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        {{-- Pendapatan per zona --}}
+        <div class="rounded-xl border border-garis p-4">
+            <h2 class="text-base font-semibold text-navy">Pendapatan per zona</h2>
+            <div class="mt-3 overflow-x-auto">
+                <table class="w-full min-w-[420px] text-left text-sm">
+                    <thead class="border-b border-garis text-xs text-slate-500">
+                        <tr>
+                            <th class="py-2 pr-3">Zona</th>
+                            <th class="py-2 pr-3 text-right">Paket</th>
+                            <th class="py-2 pr-3 text-right">Ongkir</th>
+                            <th class="py-2 pr-3 text-right">Biaya COD</th>
+                            <th class="py-2 text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($perZona as $z)
+                            <tr class="border-b border-garis last:border-0">
+                                <td class="py-2.5 pr-3"><b>Zona {{ $z->zona }}</b><br><span class="text-xs text-slate-500">{{ $z->nama_zona }}</span></td>
+                                <td class="py-2.5 pr-3 text-right">{{ $z->jumlah }}</td>
+                                <td class="py-2.5 pr-3 text-right">{{ $rp($z->ongkir) }}</td>
+                                <td class="py-2.5 pr-3 text-right">{{ $rp($z->biaya_cod) }}</td>
+                                <td class="py-2.5 text-right font-semibold">{{ $rp($z->ongkir + $z->biaya_cod) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="py-6 text-center text-slate-500">Belum ada paket pada periode ini.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {{-- Rekap COD per kurir --}}
+        <div class="rounded-xl border border-garis p-4">
+            <h2 class="text-base font-semibold text-navy">Rekap COD per kurir <span class="text-xs font-normal text-slate-500">(sampai hari ini)</span></h2>
+            <div class="mt-3 overflow-x-auto">
+                <table class="w-full min-w-[340px] text-left text-sm">
+                    <thead class="border-b border-garis text-xs text-slate-500">
+                        <tr>
+                            <th class="py-2 pr-3">Kurir</th>
+                            <th class="py-2 pr-3 text-right">Belum setor</th>
+                            <th class="py-2 text-right">Sudah setor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($rekapCod as $c)
+                            <tr class="border-b border-garis last:border-0">
+                                <td class="py-2.5 pr-3"><b>{{ $c->kode }}</b> {{ $c->nama }}</td>
+                                <td class="py-2.5 pr-3 text-right">{{ $rp($c->belum) }}</td>
+                                <td class="py-2.5 text-right">{{ $rp($c->sudah) }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="3" class="py-6 text-center text-slate-500">Belum ada COD yang terkirim.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <p class="mt-3 text-xs text-slate-500">Rekap COD mencakup semua paket COD Terkirim, tidak dibatasi rentang tanggal di atas.</p>
+        </div>
+    </div>
+</div>
+@endsection

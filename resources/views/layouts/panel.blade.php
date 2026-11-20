@@ -9,10 +9,9 @@
 <body class="bg-white font-sans text-ink">
 @php
     $peran = auth()->user()->role;
-    // Hanya menu yang halamannya sudah ada.
     $menu = $peran === 'MANAJER'
-        ? [['Dashboard', '/manajer'], ['Laporan', '/laporan'], ['Tarif', '/tarif'], ['Data Pelanggan', '/pelanggan'], ['Data Kurir', '/kurir']]
-        : [['Dashboard', '/admin'], ['Data Paket', '/paket'], ['Data Kurir', '/kurir'], ['COD / Setoran', '/setoran'], ['Data Pelanggan', '/pelanggan'], ['Tarif', '/tarif']];
+        ? [['Dashboard', '/manajer'], ['Laporan', '/laporan'], ['Rekap COD', '/rekap-cod'], ['Tarif', '/tarif'], ['Data Pelanggan', '/pelanggan'], ['Data Kurir', '/kurir']]
+        : [['Dashboard', '/admin'], ['Data Paket', '/paket'], ['Penugasan Kurir', '/penugasan'], ['Data Kurir', '/kurir'], ['COD / Setoran', '/setoran'], ['Data Pelanggan', '/pelanggan'], ['Tarif', '/tarif'], ['Impor Data Awal', '/impor']];
 @endphp
 
 <header class="flex items-center justify-between border-b border-garis px-6 py-4">
