@@ -18,7 +18,6 @@
     <span class="font-bold tracking-wide text-navy">PKE / EKSPEDISI</span>
     <div class="flex items-center gap-4 text-sm">
         <span class="hidden sm:inline">{{ auth()->user()->name }}</span>
-        <a href="/cek-resi" class="rounded-full border border-garis px-3 py-1 font-semibold text-navy hover:bg-pale">Cek Resi</a>
     </div>
 </header>
 
